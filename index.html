@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bhvaya paints-Pay Track</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="customer-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <div class="nav-header">
+                <img src="3082031.png" alt="Store Logo" class="nav-logo">
+                <h1>Bhvaya paints</h1>
+            </div>
+            <button onclick="showSection('dashboard')" class="nav-btn">
+                <i class="fas fa-chart-pie"></i> Dashboard
+            </button>
+            <button onclick="showSection('billing')" class="nav-btn">
+                <i class="fas fa-file-invoice"></i> Billing
+            </button>
+            <button onclick="showSection('invoices')" class="nav-btn">
+                <i class="fas fa-file-alt"></i> Invoices
+            </button>
+            <button onclick="showSection('stock')" class="nav-btn">
+                <i class="fas fa-boxes"></i> Stock
+            </button>
+            <button onclick="showReturnSection()" class="nav-btn">
+                <i class="fas fa-undo"></i> Returns
+            </button>
+            <button onclick="showSection('customers')" class="nav-btn">
+                <i class="fas fa-users"></i> Customers
+            </button>
+            <button onclick="showSection('suppliers')" class="nav-btn">
+                <i class="fas fa-truck"></i> Suppliers
+            </button>
+            <button onclick="showSection('recovery')" class="nav-btn">
+                <i class="fas fa-database"></i> Data Recovery
+            </button>
+           
+        </nav>
+
+        <section id="dashboard" class="section">
+            <h2><i class="fas fa-chart-pie"></i> Dashboard</h2>
+            <div class="date-controls">
+                <div class="date-selector">
+                    <input type="date" id="dashboardDate" onchange="updateDashboardByDate(this.value)">
+                    <button onclick="viewTodaySales()" class="primary">
+                        <i class="fas fa-calendar-day"></i> Today's Sales
+                    </button>
+                </div>
+                <div class="reset-controls">
+
+                    <button onclick="resetAllWithConfirmation()" class="danger">
+                        <i class="fas fa-trash-alt"></i> Reset All Data
+                    </button>
+                </div>
+            </div>
+            <div class="dashboard-cards">
+                <div class="card">
+                    <h3><i class="fas fa-money-bill-wave"></i> Daily Sales</h3>
+                    <p id="dailySales">₹0</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-file-invoice"></i> Daily Invoices</h3>
+                    <p id="dailyInvoices">0</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-money-bill-wave"></i> Total Sales</h3>
+                    <p id="totalSales">₹0</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-file-invoice"></i> Total Invoices</h3>
+                    <p id="totalInvoices">0</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-database"></i> Data Recovery</h3>
+                    <button class="primary" onclick="showSection('recovery')">Open</button>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-truck"></i> Suppliers</h3>
+                    <button class="primary" onclick="showSection('suppliers')">Open</button>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-hand-holding-usd"></i> Total Advances</h3>
+                    <p id="totalAdvances">₹0</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="billing" class="section hidden">
+            <h2><i class="fas fa-file-invoice"></i> New Bill</h2>
+            <div class="billing-form">
+                <div class="form-row" style="margin-bottom: 10px; display: flex; gap: 15px;">
+                    <div class="form-group" style="margin: 0;">
+                        <label for="manualInvoiceNumber" style="display: block; margin-bottom: 2px; font-size: 13px;">Invoice #</label>
+                        <input type="text" id="manualInvoiceNumber" class="form-control" placeholder="Auto" style="width: 100px; padding: 6px 8px;">
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                        <label for="manualInvoiceDate" style="display: block; margin-bottom: 2px; font-size: 13px;">Date</label>
+                        <input type="date" id="manualInvoiceDate" class="form-control" style="width: 150px; padding: 6px 8px;">
+                    </div>
+                </div>
+                <div class="customer-details">
+                <div class="form-row">
+                    <div class="form-group" style="flex: 0 0 100%; max-width: 100%;">
+                        <label>Select Customer</label>
+                        <div class="customer-search-container">
+                            <div class="search-input-wrapper">
+                                <input type="text" id="customerSearch" class="customer-search" placeholder="Search customers..." onclick="toggleCustomerDropdown()" readonly>
+                                <i class="fas fa-chevron-down search-dropdown-arrow"></i>
+                            </div>
+                            <div id="customerDropdown" class="customer-dropdown">
+                                <div class="search-box">
+                                    <i class="fas fa-search search-icon"></i>
+                                    <input type="text" id="customerSearchInput" placeholder="Search by name or phone..." oninput="filterCustomerList(this.value)" autocomplete="off">
+                                </div>
+                                <div id="customerList" class="customer-list">
+                                    <!-- Customer options will be added here by JavaScript -->
+                                </div>
+                            </div>
+                            <select id="customerSelect" class="customer-select" onchange="fillCustomerDetails()" style="display: none;">
+                                <option value="">-- Select Customer --</option>
+                            </select>
+                        </div>
+                        <div class="divider">OR</div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="customerName">Customer Name *</label>
+                        <input type="text" id="customerName" placeholder="Enter customer name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="customerPhone">Phone Number *</label>
+                        <input type="tel" id="customerPhone" placeholder="Enter phone number" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group address-group">
+                        <label for="customerAddress">Address</label>
+                        <textarea id="customerAddress" rows="2" placeholder="Enter complete address"></textarea>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="paymentMethod">Payment Method *</label>
+                        <select id="paymentMethod" onchange="toggleAdvanceField()" required>
+                            <option value="cash">Cash</option>
+                            <option value="upi">UPI</option>
+                            <option value="card">Card</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                        <!-- Advance Payment (shown only when payment method is Pending) -->
+                        <div id="advancePaymentGroup" style="display:none; margin-top:10px;">
+                            <label for="advanceAmount">Advance Payment (₹)</label>
+                            <input type="number" id="advanceAmount" class="form-control" min="0" step="0.01" value="0" onchange="updateBillTotal()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+                <div class="item-selection">
+                    <div class="custom-select">
+                        <div class="select-selected" onclick="toggleDropdown()">Select Item</div>
+                        <div class="select-items hidden">
+                            <div class="search-container">
+                                <input type="text" id="itemSearch" placeholder="Search items..." oninput="filterItems()">
+                            </div>
+                            <div class="options-container" id="itemOptions"></div>
+                        </div>
+                        <input type="hidden" id="itemSelect">
+                    </div>
+                    <input type="number" id="quantity" placeholder="Quantity">
+                    <input type="text" id="colorCode" placeholder="Color Code (optional)" class="optional-input">
+                    <input type="number" id="customPrice" placeholder="Custom Price (optional)" class="optional-input">
+                    <button onclick="addItemToBill()"><i class="fas fa-plus-circle"></i> Add Item</button>
+                </div>
+                <div class="bill-items">
+                    <table id="billTable">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Brand</th>
+                                <th>Quantity</th>
+                                <th>Unit</th>
+                                <th>Price</th>
+                                <th>Total</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="billItems"></tbody>
+                    </table>
+                </div>
+                <div class="bill-total">
+                    <div class="discount-row">
+                        <label for="discount">Discount (₹):</label>
+                        <input type="number" id="discount" min="0" step="0.01" value="0" onchange="updateBillTotal()" style="width: 100px; padding: 5px; margin-left: 10px;">
+                    </div>
+                    <h3>Total Amount: ₹<span id="billTotal">0</span></h3>
+                    <h4>After Discount: ₹<span id="totalAfterDiscount">0</span></h4>
+                </div>
+                <div class="bill-actions">
+                    <button onclick="generateInvoice('paid')"><i class="fas fa-file-invoice-dollar"></i> Generate Paid Invoice</button>
+                    <button onclick="generateInvoice('pending')"><i class="fas fa-clock"></i> Save as Pending</button>
+                    <button onclick="downloadInvoice(currentInvoice)">Download Bill</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="stock" class="section hidden">
+            <h2><i class="fas fa-boxes"></i> Stock Management</h2>
+            <div class="controls">
+                <div class="search-bar">
+                    <input type="text" id="stockSearch" placeholder="Search items..." onkeyup="searchStock()">
+                    <button onclick="searchStock()" class="primary">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+                <button onclick="openAddStockModal()" class="primary">
+                    <i class="fas fa-plus"></i> Add Item
+                </button>
+                <div class="import-export">
+                    <button class="primary" onclick="document.getElementById('excelFileInput').click()">
+                        <i class="fas fa-file-import"></i> Import from Excel
+                    </button>
+                    <button onclick="exportStockToExcel()" class="primary" style="margin-left: 10px;">
+                        <i class="fas fa-file-export"></i> Export Excel
+                    </button>
+                    <input type="file" id="excelFileInput" accept=".xlsx, .xls" style="display: none;" onchange="importStockFromExcel(event)">
+                    <div id="importHelp" style="display: none; position: absolute; background: #f9f9f9; border: 1px solid #ccc; padding: 10px; border-radius: 4px; z-index: 1000; width: 300px; right: 0; top: 100%; margin-top: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+                        <strong>Excel Format:</strong>
+                        <ul style="margin: 5px 0; padding-left: 20px;">
+                            <li>First row should contain headers</li>
+                            <li>Required columns: 'Item', 'Brand', 'price gst', 'unit', 'Stock'</li>
+                            <li>Only 'price gst' and 'Stock' columns will be updated</li>
+                        </ul>
+                        <button onclick="document.getElementById('importHelp').style.display='none'" style="float: right; margin-top: 5px;">Close</button>
+                    </div>
+                    <button onclick="document.getElementById('importHelp').style.display=document.getElementById('importHelp').style.display==='none'?'block':'none'" class="help-button" style="background: none; border: none; color: #666; cursor: pointer; margin-left: 5px;">
+                        <i class="fas fa-question-circle"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="stock-filters">
+                <div class="date-filter">
+                    <input type="date" id="stockDate" onchange="filterStockByDate(this.value)">
+                </div>
+            </div>
+            <div class="stock-form">
+                <input type="text" id="itemName" placeholder="Item Name">
+                <input type="text" id="itemBrand" placeholder="Brand Name">
+                <input type="number" id="itemPrice" placeholder="Price">
+                <div class="unit-selection">
+                    <select id="itemUnit" onchange="handleUnitSelection()">
+                        <option value="">Select Unit</option>
+                        <option value="kg">Kilogram (kg)</option>
+                        <option value="g">Gram (g)</option>
+                        <option value="l">Liter (l)</option>
+                        <option value="ml">Milliliter (ml)</option>
+                        <option value="pieces">Pieces</option>
+                        <option value="dozen">Dozen</option>
+                        <option value="packet">Packet</option>
+                        <option value="box">Box</option>
+                        <option value="custom">Custom Unit...</option>
+                    </select>
+                    <input type="text" id="customUnit" placeholder="Enter custom unit" class="hidden">
+                </div>
+                <input type="number" id="itemStock" placeholder="Stock Quantity">
+                <button onclick="addStock()"><i class="fas fa-plus-circle"></i> Add Item</button>
+            </div>
+            <div class="stock-list">
+                <table id="stockTable">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Brand</th>
+                            <th>HSN Code</th>
+                            <th>Price (GST)</th>
+                            <th>Unit</th>
+                            <th>Stock</th>
+                            <th>Last Updated</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stockItems"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="invoices" class="section hidden">
+            <h2><i class="fas fa-file-alt"></i> Invoices</h2>
+            <div class="invoice-filters">
+                <div class="search-box">
+                    <input type="text" id="customerSearch" placeholder="Search by customer name...">
+                    <button onclick="searchInvoices()"><i class="fas fa-search"></i></button>
+                </div>
+                <div class="date-filter">
+                    <input type="date" id="invoiceDate" onchange="filterByDate(this.value)">
+                </div>
+                <div class="invoice-tabs">
+                    <button id="allInvoicesBtn" onclick="showInvoices('all')" class="active"><i class="fas fa-list"></i> All Invoices</button>
+                    <button id="paidInvoicesBtn" onclick="showInvoices('paid')"><i class="fas fa-file-invoice-dollar"></i> Paid Invoices</button>
+                    <button id="pendingInvoicesBtn" onclick="showInvoices('pending')"><i class="fas fa-clock"></i> Pending Invoices</button>
+                    <button id="advancePaymentsBtn" onclick="showAdvancePayments()"><i class="fas fa-hand-holding-usd"></i> Advance Payments</button>
+                    <button id="regularCustomersBtn" onclick="showRegularCustomers()"><i class="fas fa-users"></i> Regular Customers</button>
+                    <button id="returnsBtn" onclick="showReturns()"><i class="fas fa-undo-alt"></i> Returns History</button>
+                </div>
+            </div>
+            <div class="bulk-actions" style="margin: 10px 0; display: none;" id="bulkActions">
+                <button class="btn" onclick="bulkPrintInvoices()"><i class="fas fa-print"></i> Print Selected</button>
+                <button class="btn" onclick="bulkDownloadInvoices()"><i class="fas fa-download"></i> Download Selected</button>
+                <button class="btn" onclick="bulkShareInvoices()"><i class="fas fa-share-alt"></i> Share Selected</button>
+                <button class="btn danger" onclick="deselectAllInvoices()"><i class="fas fa-times"></i> Clear Selection</button>
+            </div>
+            <div class="invoice-list">
+                <div class="invoice-actions">
+                    <button onclick="showAddInvoiceModal()" class="primary">
+                        <i class="fas fa-plus"></i> Add Invoice
+                    </button>
+                </div>
+                <table id="invoiceTable">
+                    <thead>
+                        <tr>
+                            <th>Invoice ID</th>
+                            <th>Customer</th>
+                            <th>amount</th>
+                            <th>date</th>
+                            <th>status</th>
+                            <th></th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoiceItems"></tbody>
+                </table>
+            </div>
+            <!-- Regular Customers Section -->
+            <div id="regularCustomersSection" class="hidden">
+                <h3><i class="fas fa-users"></i> Regular Customers</h3>
+                <table id="regularCustomersTable">
+                    <thead>
+                        <tr>
+                            <th>Customer Name</th>
+                            <th>Phone</th>
+                            <th>Visit Count</th>
+                            <th>Last Visit</th>
+                            <th>Total Spent</th>
+                        </tr>
+                    </thead>
+                    <tbody id="regularCustomersItems"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="returns" class="section hidden">
+            <div class="return-section">
+                <h3><i class="fas fa-undo"></i> Process Return</h3>
+                
+                <div class="return-phone-input">
+                    <div class="form-group">
+                        <label for="returnCustomerPhone">Customer Phone Number</label>
+                        <input type="tel" id="returnCustomerPhone" placeholder="Enter customer's phone number" 
+                               inputmode="tel" maxlength="15" autocomplete="tel" class="form-control">
+                    </div>
+                    <button onclick="searchInvoicesByPhone()" class="find-customer-btn">
+                        <i class="fas fa-search"></i> Find Customer
+                    </button>
+                </div>
+                
+                <div id="customerReturnInfo" class="customer-return-info">
+                    <h4><i class="fas fa-user-circle"></i> Customer Information</h4>
+                    <div class="customer-details-grid">
+                        <div class="detail-item">
+                            <div class="detail-label">Name</div>
+                            <div id="returnCustomerName" class="detail-value">-</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Phone</div>
+                            <div id="returnCustomerPhoneDisplay" class="detail-value">-</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Email</div>
+                            <div id="returnCustomerEmail" class="detail-value">-</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Address</div>
+                            <div id="returnCustomerAddress" class="detail-value">-</div>
+                        </div>
+                    </div>
+                </div>
+            
+            <!-- Search Results -->
+            <div id="invoiceSearchResults" class="hidden" style="margin-top: 30px;">
+                <h4><i class="fas fa-receipt"></i> Select Invoice</h4>
+                <div class="invoice-list" id="returnInvoiceList" style="margin-top: 15px;">
+                    <!-- Invoices will be listed here -->
+                </div>
+            </div>
+            
+            <!-- Selected Invoice for Return -->
+            <div id="selectedInvoiceForReturn" class="hidden" style="margin-top: 25px;">
+                <div class="card" style="border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+                    <div class="card-header" style="background: #f8fafc; padding: 15px 20px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+                        <h4 style="margin: 0; color: #1e40af;"><i class="fas fa-file-invoice"></i> Invoice: <span id="selectedInvoiceNumber"></span></h4>
+                        <button onclick="clearSelectedInvoice()" class="btn-icon" style="background: none; border: none; color: #ef4444; cursor: pointer; font-size: 1.1rem;" title="Clear Selection">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="card-body" style="padding: 20px;">
+                        <div class="invoice-details" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #f1f5f9;">
+                            <div class="detail-item">
+                                <div class="detail-label">Customer</div>
+                                <div class="detail-value" id="returnCustomerName">-</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Date</div>
+                                <div class="detail-value" id="returnInvoiceDate">-</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Total Amount</div>
+                                <div class="detail-value">₹<span id="returnInvoiceTotal">0.00</span></div>
+                            </div>
+                        </div>
+                        <div class="table-responsive" style="overflow-x: auto;">
+                            <table class="data-table" id="returnItemsTable" style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+                                <thead>
+                                    <tr style="background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                                        <th style="padding: 12px 15px; text-align: left; font-weight: 600; color: #475569;">Item</th>
+                                        <th style="padding: 12px 15px; text-align: left; font-weight: 600; color: #475569;">Brand</th>
+                                        <th style="padding: 12px 15px; text-align: right; font-weight: 600; color: #475569;">Qty Sold</th>
+                                        <th style="padding: 12px 15px; text-align: right; font-weight: 600; color: #475569;">Price</th>
+                                        <th style="padding: 12px 15px; text-align: right; font-weight: 600; color: #475569;">Total</th>
+                                        <th style="padding: 12px 15px; text-align: center; font-weight: 600; color: #475569; width: 150px;">Return Qty</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="returnItemsBody" style="font-size: 0.95em;">
+                                    <!-- Items will be populated by JavaScript -->
+                                </tbody>
+                                <tfoot>
+                                    <tr style="background-color: #f8fafc; border-top: 2px solid #e2e8f0;">
+                                        <td colspan="4" style="text-align: right; padding: 15px; font-weight: 600; color: #475569;">Total Return Amount:</td>
+                                        <td style="text-align: right; padding: 15px; font-weight: 700; color: #1e40af;" id="returnTotalAmount">0.00</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #f1f5f9;">
+                            <div class="form-group" style="margin-bottom: 20px;">
+                                <label for="returnReason" style="display: block; margin-bottom: 8px; font-weight: 500; color: #475569;">Reason for Return*</label>
+                                <select id="returnReason" class="form-control" required style="width: 100%; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.95em; background-color: #f8fafc; transition: all 0.2s ease;">
+                                    <option value="">-- Select a reason --</option>
+                                    <option value="Defective">Defective Product</option>
+                                    <option value="Wrong Item">Wrong Item Delivered</option>
+                                    <option value="Size Issue">Size/Fit Issue</option>
+                                    <option value="Quality Issue">Quality Issue</option>
+                                    <option value="Change of Mind">Change of Mind</option>
+                                    <option value="Other">Other (Please specify)</option>
+                                </select>
+                            </div>
+                            
+                            <div id="otherReasonContainer" class="form-group" style="display: none; margin-bottom: 20px;">
+                                <label for="returnOtherReason" style="display: block; margin-bottom: 8px; font-weight: 500; color: #475569;">Please specify the reason*</label>
+                                <textarea id="returnOtherReason" class="form-control" placeholder="Enter the reason for return" rows="3" style="width: 100%; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.95em; resize: vertical; min-height: 80px;"></textarea>
+                            </div>
+                            
+                            <div class="form-actions" style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 25px; padding-top: 15px; border-top: 1px dashed #e2e8f0;">
+                                <button onclick="clearSelectedInvoice()" class="secondary" style="background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; padding: 10px 20px; border-radius: 8px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 8px;">
+                                    <i class="fas fa-times"></i> Cancel
+                                </button>
+                                <button onclick="processReturnFromInvoice()" class="primary" style="background: #3b82f6; color: white; border: none; padding: 10px 24px; border-radius: 8px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 8px;">
+                                    <i class="fas fa-check-circle"></i> Process Return
+                                </button>
+                            </div>
+                            
+                            <div id="returnError" class="error-message" style="color: #ef4444; margin-top: 15px; font-size: 0.9em; display: none;">
+                                <i class="fas fa-exclamation-circle"></i> <span id="returnErrorText"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Manual Return Form (initially hidden) -->
+            <div id="manualReturnForm">
+                <div class="returns-form">
+                    <div class="form-group">
+                        <label for="invoiceSelect">Select Invoice*</label>
+                        <select id="invoiceSelect" class="form-control" onchange="loadInvoiceForReturn(this.value)">
+                            <option value="">-- Select an Invoice --</option>
+                            <!-- Invoices will be populated by JavaScript -->
+                        </select>
+                    </div>
+                    
+                    <div id="manualReturnFields">
+                        <div class="customer-info">
+                            <h3>Customer Information</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="returnCustomerName">Customer Name*</label>
+                                    <input type="text" id="returnCustomerName" placeholder="Enter customer name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="returnCustomerPhone">Phone Number*</label>
+                                    <input type="tel" id="returnCustomerPhone" placeholder="Enter phone number" required>
+                                </div>
+                            </div>
+                        </div>
+               
+                <div id="selectedItemDetails" class="hidden">
+                    <div class="item-details">
+                        <h3>Selected Item Details</h3>
+                        <p>Name: <span id="selectedItemName"></span></p>
+                        <p>Brand: <span id="selectedItemBrand"></span></p>
+                        <p>Price: ₹<span id="selectedItemPrice"></span></p>
+                        <p>Current Stock: <span id="selectedItemStock"></span> <span id="selectedItemUnit"></span></p>
+                        <div class="form-group">
+                            <label for="returnQuantity">Return Quantity*</label>
+                            <input type="number" id="returnQuantity" min="1" value="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="returnReason">Reason for Return*</label>
+                            <select id="returnReason" required>
+                                <option value="">Select reason</option>
+                                <option value="Defective">Defective Product</option>
+                                <option value="Wrong Item">Wrong Item</option>
+                                <option value="Size Issue">Size/Fit Issue</option>
+                                <option value="Quality Issue">Quality Issue</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <textarea id="returnOtherReason" class="hidden" placeholder="Please specify the reason" rows="3"></textarea>
+                        </div>
+                        <button onclick="processSelectedItemReturn()" class="return-btn">Process Return</button>
+                    </div>
+                </div>
+            </div>
+            <div class="returns-history">
+                <h3>Recent Returns</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Customer Name</th>
+                            <th>Phone</th>
+                            <th>Item Name</th>
+                            <th>Brand</th>
+                            <th>Quantity</th>
+                            <th>Unit</th>
+                            <th>Reason</th>
+                        </tr>
+                    </thead>
+                    <tbody id="returnsHistoryTable">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="returnsSection" class="section hidden">
+            <h2><i class="fas fa-undo-alt"></i> Returns History</h2>
+            <div class="date-filter">
+                <input type="date" id="returnsDate" onchange="filterReturnsByDate(this.value)">
+            </div>
+            <style>
+            /* Return Management Styles */
+            .search-customer-return {
+                margin-bottom: 20px;
+                padding: 15px;
+                background: #f8f9fa;
+                border-radius: 8px;
+            }
+            
+            .search-customer-return .form-group {
+                display: flex;
+                gap: 10px;
+                align-items: center;
+            }
+            
+            .search-customer-return input[type="text"] {
+                flex: 1;
+                padding: 10px;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+                font-size: 14px;
+            }
+            
+            .invoice-list {
+                margin-top: 15px;
+                max-height: 400px;
+                overflow-y: auto;
+            }
+            
+            .invoice-item {
+                background: white;
+                border: 1px solid #e0e0e0;
+                border-radius: 6px;
+                padding: 12px 15px;
+                margin-bottom: 10px;
+                cursor: pointer;
+                transition: all 0.2s;
+            }
+            
+            .invoice-item:hover {
+                box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                transform: translateY(-2px);
+            }
+            
+            .invoice-header {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 5px;
+                font-weight: 500;
+            }
+            
+            .invoice-number {
+                color: #2c3e50;
+                font-weight: 600;
+            }
+            
+            .invoice-date {
+                color: #7f8c8d;
+            }
+            
+            .invoice-total {
+                color: #27ae60;
+                font-weight: 600;
+            }
+            
+            .invoice-customer {
+                color: #34495e;
+                font-size: 14px;
+            }
+            
+            .return-items {
+                margin-top: 20px;
+            }
+            
+            .return-items h4 {
+                margin-bottom: 15px;
+                color: #2c3e50;
+            }
+            
+            .qty-input {
+                width: 70px;
+                padding: 5px;
+                text-align: center;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+            }
+            
+            .no-results, .no-items {
+                padding: 20px;
+                text-align: center;
+                color: #7f8c8d;
+                font-style: italic;
+            }
+            
+            .form-actions {
+                margin-top: 20px;
+                display: flex;
+                justify-content: flex-end;
+                gap: 10px;
+            }
+            
+            .btn-icon.warning {
+                background-color: #f39c12;
+                color: white;
+            }
+            
+            .btn-icon.warning:hover {
+                background-color: #e67e22;
+            }
+            
+            .btn-icon.danger {
+                background-color: #e74c3c;
+                color: white;
+            }
+            
+            .btn-icon.danger:hover {
+                background-color: #c0392b;
+            }
+        </style>
+                        <th>Return ID</th>
+                        <th>Invoice ID</th>
+                        <th>Customer Name</th>
+                        <th>Items Returned</th>
+                        <th>Return Amount</th>
+                        <th>Date</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+                <tbody id="returnsItems">
+                </tbody>
+            </table>
+        </section>
+        
+        <!-- Suppliers Section (integrated from suppliers.html) -->
+        <section id="suppliers" class="section hidden">
+            <h2 class="section-title"><i class="fas fa-truck"></i> Supplier Purchases <span class="pill">Linked to main stock</span></h2>
+            <style>
+                /* Scoped styles for suppliers section */
+                #suppliers .container { display: flex; gap: 20px; }
+                #suppliers .left, #suppliers .right { flex: 1; }
+                #suppliers .card { background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 16px; }
+                #suppliers .form-row { display: flex; gap: 12px; flex-wrap: wrap; }
+                #suppliers .form-group { display: flex; flex-direction: column; flex: 1; min-width: 180px; }
+                #suppliers .form-group label { font-size: 13px; margin-bottom: 4px; color: #444; }
+                #suppliers .form-group input, #suppliers .form-group select, #suppliers .form-group textarea { padding: 8px 10px; border: 1px solid #ddd; border-radius: 6px; }
+                #suppliers .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+                #suppliers .secondary { background: #777; color: #fff; border: none; border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+                #suppliers .danger { background: #d32f2f; color: #fff; border: none; border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+                #suppliers table { width: 100%; border-collapse: collapse; }
+                #suppliers th, #suppliers td { border: 1px solid #eee; padding: 8px; text-align: left; }
+                #suppliers thead th { background: #f6f8fa; }
+                #suppliers .muted { color: #666; font-size: 13px; }
+                #suppliers .pill { background: #e3f2fd; color: #0d47a1; padding: 2px 8px; border-radius: 999px; font-size: 12px; }
+                #suppliers .custom-select { position: relative; width: 100%; }
+                #suppliers .select-selected { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 8px 10px; cursor: pointer; }
+                #suppliers .select-items { position: absolute; z-index: 10; top: calc(100% + 4px); left: 0; right: 0; background: #fff; border: 1px solid #ddd; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); max-height: 260px; overflow: auto; }
+                #suppliers .select-items.hidden { display: none; }
+                #suppliers .select-items .search-container { padding: 8px; border-bottom: 1px solid #eee; position: sticky; top: 0; background: #fff; }
+                #suppliers .select-items .search-container input { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; }
+                #suppliers .select-option { padding: 8px 10px; cursor: pointer; }
+                #suppliers .select-option:hover { background: #f6f8fa; }
+                #suppliers .out-of-stock { color: #999; }
+                #suppliers .nowrap { white-space: nowrap; }
+                #suppliers .small { width: 110px; }
+                #suppliers .total-box { display: flex; justify-content: space-between; padding: 10px; border-top: 1px dashed #ddd; margin-top: 6px; font-weight: bold; }
+            </style>
+            <div class="container">
+                <div class="left">
+                    <div class="card">
+                        <h3 class="section-title"><i class="fas fa-user-plus"></i> Add Supplier</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="supplierName">Supplier Name *</label>
+                                <input type="text" id="supplierName" placeholder="Enter supplier name" />
+                            </div>
+                            <div class="form-group">
+                                <label for="supplierPhone">Phone Number *</label>
+                                <input type="tel" id="supplierPhone" placeholder="Enter phone" />
+                            </div>
+                            <div class="form-group">
+                                <label for="supplierGST">GST Number</label>
+                                <input type="text" id="supplierGST" placeholder="Enter GSTIN (optional)" />
+                            </div>
+                        </div>
+                        <div class="btn-row" style="margin-top:10px;">
+                            <button type="button" class="primary" onclick="addSupplier()"><i class="fas fa-save"></i> Save Supplier</button>
+                            <button type="button" class="secondary" onclick="resetSupplierForm()"><i class="fas fa-broom"></i> Clear</button>
+                        </div>
+                        <p class="muted" style="margin-top:8px;">Suppliers are stored locally and can be selected while creating purchases.</p>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="section-title"><i class="fas fa-users"></i> Suppliers</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="supplierSearch">Search</label>
+                                <input type="text" id="supplierSearch" placeholder="Search by name or phone" oninput="renderSuppliers(this.value)" />
+                            </div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>GST</th>
+                                    <th class="nowrap">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="supplierTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="right">
+                    <div class="card">
+                        <h3 class="section-title"><i class="fas fa-file-invoice-dollar"></i> New Purchase</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="purchaseInvoiceNumber">Invoice # *</label>
+                                <input id="purchaseInvoiceNumber" type="text" placeholder="Enter supplier invoice number" />
+                            </div>
+                            <div class="form-group">
+                                <label for="purchaseDate">Date *</label>
+                                <input id="purchaseDate" type="date" />
+                            </div>
+                            <div class="form-group" style="min-width:260px;">
+                                <label for="purchaseSupplier">Select Supplier *</label>
+                                <select id="purchaseSupplier"></select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group" style="flex:2; min-width:280px;">
+                                <label>Item</label>
+                                <div class="custom-select" id="supplierItemSelect">
+                                    <div class="select-selected" onclick="toggleSupplierItemDropdown()">Select Item</div>
+                                    <div class="select-items hidden">
+                                        <div class="search-container">
+                                            <input type="text" id="supplierItemSearch" placeholder="Search items..." oninput="filterSupplierItems()" />
+                                        </div>
+                                        <div class="options-container" id="supplierItemOptions"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group small">
+                                <label for="itemQty">Qty *</label>
+                                <input id="itemQty" type="number" min="1" step="1" />
+                            </div>
+                            <div class="form-group small">
+                                <label for="itemPrice">Purchase Price</label>
+                                <input id="itemPrice" type="number" min="0" step="0.01" placeholder="Optional" />
+                            </div>
+                            <div class="form-group">
+                                <label>&nbsp;</label>
+                                <button type="button" class="primary" onclick="addItemToPurchase()"><i class="fas fa-plus"></i> Add Item</button>
+                            </div>
+                        </div>
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Brand</th>
+                                    <th>Qty</th>
+                                    <th>Unit</th>
+                                    <th>Price</th>
+                                    <th>Total</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="purchaseItems"></tbody>
+                        </table>
+                        <div class="total-box">
+                            <span>Total</span>
+                            <span>₹<span id="purchaseTotal">0.00</span></span>
+                        </div>
+
+                        <div class="btn-row" style="margin-top:12px;">
+                            <button type="button" class="primary" onclick="savePurchase()"><i class="fas fa-check"></i> Save Purchase</button>
+                            <button type="button" class="secondary" onclick="clearPurchaseForm()"><i class="fas fa-eraser"></i> Clear</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="section-title"><i class="fas fa-history"></i> Purchase History</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="historyDate">Filter by Date</label>
+                                <input id="historyDate" type="date" onchange="renderPurchaseHistory()" />
+                            </div>
+                            <div class="form-group">
+                                <label for="historySupplier">Filter by Supplier</label>
+                                <select id="historySupplier" onchange="renderPurchaseHistory()"></select>
+                            </div>
+                        </div>
+                        <div class="btn-row" style="margin: 8px 0 10px 0;">
+                            <button class="primary" onclick="exportPurchasesToExcel()"><i class="fas fa-file-export"></i> Export Excel</button>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Invoice #</th>
+                                    <th>Date</th>
+                                    <th>Supplier</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="purchaseHistoryTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Recovery Section (integrated from recover.html) -->
+        <section id="recovery" class="section hidden">
+            <h2><i class="fas fa-database"></i> Data Management</h2>
+            <style>
+                /* Scoped styles for recovery section */
+                #recovery .recovery-container { max-width: 800px; margin: 1rem 0; padding: 1rem; background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+                #recovery .recovery-section { margin-bottom: 1rem; padding: 1rem; border: 1px solid var(--border-color); border-radius: 6px; }
+                #recovery .recovery-section h2 { margin-bottom: 0.75rem; color: var(--primary-color); display: flex; align-items: center; gap: 0.5rem; }
+                #recovery .btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem; border: none; border-radius: 6px; cursor: pointer; font-weight: 500; transition: all 0.2s; margin-right: 0.5rem; margin-bottom: 0.5rem; }
+                #recovery .btn-export { background: var(--primary-color); color: #fff; }
+                #recovery .btn-import { background: var(--success-color); color: #fff; }
+                #recovery .file-input { display: none; }
+                #recovery .status { margin-top: 0.75rem; padding: 0.6rem; border-radius: 4px; display: none; }
+                #recovery .success { background-color: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; display: block; }
+                #recovery .error { background-color: #ffebee; color: #c62828; border: 1px solid #ef9a9a; display: block; }
+                #recovery .info-box { background-color: #e3f2fd; border-left: 4px solid var(--primary-color); padding: 0.8rem; margin-bottom: 1rem; border-radius: 0 4px 4px 0; }
+            </style>
+            <div class="recovery-container">
+                <p class="info-box">
+                    <i class="fas fa-info-circle"></i> Use this section to backup or restore your data.
+                </p>
+                <div class="recovery-section">
+                    <h2><i class="fas fa-database"></i> Complete Backup</h2>
+                    <p>Export or import all your data (invoices, stock, customers, suppliers, purchases) in a single file.</p>
+                    <button onclick="exportAllData()" class="btn btn-export"><i class="fas fa-file-export"></i> Export All Data</button>
+                    <button onclick="document.getElementById('importAllFile').click()" class="btn btn-import"><i class="fas fa-file-import"></i> Import All Data</button>
+                    <input type="file" id="importAllFile" class="file-input" accept=".json" onchange="importAllData(event)">
+                    <div id="allDataStatus" class="status"></div>
+                </div>
+
+                <div class="recovery-section">
+                    <h2><i class="fas fa-file-invoice"></i> Invoices</h2>
+                    <p>Export or import your invoice data.</p>
+                    <button onclick="exportData('invoices')" class="btn btn-export"><i class="fas fa-file-export"></i> Export Invoices</button>
+                    <button onclick="document.getElementById('importInvoices').click()" class="btn btn-import"><i class="fas fa-file-import"></i> Import Invoices</button>
+                    <input type="file" id="importInvoices" class="file-input" accept=".json" onchange="importData('invoices', event)">
+                    <div id="invoicesStatus" class="status"></div>
+                </div>
+
+                <div class="recovery-section">
+                    <h2><i class="fas fa-boxes"></i> Stock</h2>
+                    <p>Export or import your stock data.</p>
+                    <button onclick="exportData('stock')" class="btn btn-export"><i class="fas fa-file-export"></i> Export Stock</button>
+                    <button onclick="document.getElementById('importStock').click()" class="btn btn-import"><i class="fas fa-file-import"></i> Import Stock</button>
+                    <input type="file" id="importStock" class="file-input" accept=".json" onchange="importData('stock', event)">
+                    <div id="stockStatus" class="status"></div>
+                </div>
+
+                <div class="recovery-section">
+                    <h2><i class="fas fa-users"></i> Customers</h2>
+                    <p>Export or import your customer data.</p>
+                    <button onclick="exportData('customers')" class="btn btn-export"><i class="fas fa-file-export"></i> Export Customers</button>
+                    <button onclick="document.getElementById('importCustomers').click()" class="btn btn-import"><i class="fas fa-file-import"></i> Import Customers</button>
+                    <input type="file" id="importCustomers" class="file-input" accept=".json" onchange="importData('customers', event)">
+                    <div id="customersStatus" class="status"></div>
+                </div>
+
+                <div class="recovery-section">
+                    <h2><i class="fas fa-truck"></i> Suppliers</h2>
+                    <p>Export or import your suppliers data.</p>
+                    <button onclick="exportData('suppliers')" class="btn btn-export"><i class="fas fa-file-export"></i> Export Suppliers</button>
+                    <button onclick="document.getElementById('importSuppliers').click()" class="btn btn-import"><i class="fas fa-file-import"></i> Import Suppliers</button>
+                    <input type="file" id="importSuppliers" class="file-input" accept=".json" onchange="importData('suppliers', event)">
+                    <div id="suppliersStatus" class="status"></div>
+                </div>
+
+                <div class="recovery-section">
+                    <h2><i class="fas fa-file-invoice-dollar"></i> Purchases</h2>
+                    <p>Export or import your purchase records.</p>
+                    <button onclick="exportData('purchases')" class="btn btn-export"><i class="fas fa-file-export"></i> Export Purchases</button>
+                    <button onclick="document.getElementById('importPurchases').click()" class="btn btn-import"><i class="fas fa-file-import"></i> Import Purchases</button>
+                    <input type="file" id="importPurchases" class="file-input" accept=".json" onchange="importData('purchases', event)">
+                    <div id="purchasesStatus" class="status"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Customer Management Section -->
+        <section id="customers" class="section hidden">
+            <div class="section-header">
+                <h2><i class="fa s fa-users"></i> Customer Management</h2>
+                <div class="customer-actions">
+                    <button onclick="showAddCustomerModal()" class="primary">
+                        <i class="fas fa-plus"></i> Add New Customer
+                    </button>
+                    <button onclick="showAddAdvanceModal()" class="primary" style="background-color: #28a745;">
+                        <i class="fas fa-plus-circle"></i> Add Advance
+                    </button>
+                    
+                </div>
+            </div>
+            
+            <div class="search-controls">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="customerSearch" placeholder="Search customers by name or phone..." onkeyup="searchCustomers()">
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table id="customersTable">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Address</th>
+                            <th>Pending Amount</th>
+                            <th>Advance Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customersTableBody">
+                        <!-- Customer rows will be inserted here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <!-- Add/Edit Customer Modal -->
+        <div id="customerModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="customerModalTitle">Add New Customer</h3>
+                    <button onclick="closeCustomerModal()" class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="customerForm" onsubmit="saveCustomer(event)">
+                        <input type="hidden" id="customerId">
+                        <div class="form-group">
+                            <label for="modalCustomerName">Name *</label>
+                            <input type="text" id="modalCustomerName" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="modalCustomerPhone">Phone *</label>
+                                <input type="tel" id="modalCustomerPhone" required>
+                            </div>
+
+                        </div>
+                        <div class="form-group">
+                            <label for="modalCustomerAddress">Address</label>
+                            <textarea id="modalCustomerAddress" rows="3"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" onclick="closeCustomerModal()" class="secondary">Cancel</button>
+                            <button type="submit" class="primary">Save Customer</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Advance Modal -->
+    <div id="advanceModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-plus-circle"></i> Add Advance Amount</h3>
+                <button onclick="closeAdvanceModal()" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="advanceForm" onsubmit="saveAdvance(event)" class="needs-validation" novalidate>
+                    <div class="form-group">
+                        <label for="advanceCustomerSelect">Select Customer *</label>
+                        <select id="advanceCustomerSelect" class="form-control" required>
+                            <option value="">-- Select Customer --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="advanceAmount">Advance Amount (₹) *</label>
+                        <input type="number" id="advanceAmount" class="form-control" min="1" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="advanceDate">Date *</label>
+                        <input type="date" id="advanceDate" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="advanceNote">Note (Optional)</label>
+                        <textarea id="advanceNote" class="form-control" rows="2" placeholder="Add any additional notes"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="secondary" onclick="closeAdvanceModal()">Cancel</button>
+                        <button type="submit" class="primary">Add Advance</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div id="returnModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Process Return</h2>
+                <button onclick="cancelReturn()" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Invoice ID:</label>
+                    <input type="text" id="returnInvoiceId" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Customer Name:</label>
+                    <input type="text" id="returnCustomerName" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Select Items to Return:</label>
+                    <div id="returnItemsList"></div>
+                </div>
+                <div class="form-group">
+                    <label for="returnReason">Return Reason:</label>
+                    <textarea id="returnReason" rows="3" required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="processReturn()" class="primary">Process Return</button>
+                <button onclick="cancelReturn()" class="secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Direct Return Modal -->
+    <div id="directReturnModal" class="modal hidden">
+        <div class="modal-content direct-return-modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-undo-alt"></i> Process Direct Return</h2>
+                <button onclick="cancelDirectReturn()" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="customer-section">
+                    <div class="form-group">
+                        <label for="directReturnCustomerName">Customer Name <span class="required">*</span></label>
+                        <input type="text" id="directReturnCustomerName" placeholder="Enter customer name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="directReturnPhone">Phone Number <span class="required">*</span></label>
+                        <input type="text" id="directReturnPhone" placeholder="Enter phone number" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="directReturnReason">Reason for Return</label>
+                        <textarea id="directReturnReason" placeholder="Enter reason for return"></textarea>
+                    </div>
+                </div>
+                
+                <div class="items-section">
+                    <div class="section-header">
+                        <h3>Return Items</h3>
+                        <button onclick="addDirectReturnItem()" class="add-item-btn">
+                            <i class="fas fa-plus"></i> Add Item
+                        </button>
+                    </div>
+                    <div id="directReturnItemsList" class="return-items-list">
+                        <!-- Items will be added here dynamically -->
+                    </div>
+                </div>
+
+                <div class="summary-section">
+                    <div class="return-total">
+                        <span>Total Return Amount:</span>
+                        <span id="directReturnTotal" class="amount">₹0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="cancelDirectReturn()" class="cancel-btn">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button onclick="processDirectReturn()" class="process-btn">
+        </div>
+
+        <div id="billModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Generate Invoice</h2>
+                    <button onclick="document.getElementById('billModal').style.display='none'" class="close-btn">&times;</button>
+            <div class="modal-body">
+                <div class="customer-details">
+                    <input type="text" id="editCustomerName" placeholder="Customer Name">
+                    <input type="text" id="editCustomerPhone" placeholder="Phone Number">
+                </div>
+                <div class="edit-items-section">
+                    <button onclick="addEditItem()" class="add-item-btn">
+                        <i class="fas fa-plus"></i> Add Item
+                    </button>
+                    <div id="editItemsContainer"></div>
+                </div>
+                <div class="edit-total">
+                    <h3>Total Amount: ₹<span id="editTotal">0</span></h3>
+                </div>
+                <div class="modal-actions">
+                    <button onclick="saveEditedInvoice()" class="save-btn">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                    <button onclick="document.getElementById('editInvoiceModal').style.display='none'" class="cancel-btn">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="billModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Generate Invoice</h2>
+                <button onclick="document.getElementById('billModal').style.display='none'" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="invoiceNumber">Invoice Number:</label>
+                    <input type="text" id="invoiceNumber" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="invoiceDate">Invoice Date:</label>
+                    <input type="date" id="invoiceDate" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="customerName">Customer Name:</label>
+                    <input type="text" id="customerName" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="customerPhone">Customer Phone:</label>
+                    <input type="text" id="customerPhone" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="invoiceAmount">Invoice Amount:</label>
+                    <input type="text" id="invoiceAmount" readonly>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="save-actions">
+                    <button onclick="generateInvoice('Completed')" class="btn primary">
+                        <i class="fas fa-save"></i> Save as Completed
+                    </button>
+                    <button onclick="generateInvoice('Pending')" class="btn warning">
+                        <i class="fas fa-clock"></i> Save as Pending
+                    </button>
+                </div>
+                <div class="print-actions">
+                    <button onclick="generateAndPrint('Completed', false)" class="btn print-original">
+                        <i class="fas fa-print"></i> Print Original
+                    </button>
+                    <button onclick="generateAndPrint('Completed', true)" class="btn print-duplicate">
+                        <i class="fas fa-copy"></i> Print Duplicate
+                    </button>
+                </div>
+                <button onclick="document.getElementById('billModal').style.display='none'" class="btn secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="edit_invoice_fix.js"></script>
+    <script>
+      // Recovery functions (integrated from recover.html) - uses existing STORAGE_PREFIX from script.js
+      function exportAllData() {
+        try {
+          const data = {
+            invoices: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'invoices') || '[]'),
+            stock: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'stock') || '[]'),
+            customers: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'customers') || '[]'),
+            suppliers: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'suppliers') || '[]'),
+            purchases: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'purchases') || '[]'),
+            invoiceCounter: localStorage.getItem(STORAGE_PREFIX + 'invoiceCounter') || '1',
+            processedSales: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'processedSales') || '[]'),
+            returns: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'returns') || '[]'),
+            deletedData: JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'deletedData') || '[]'),
+            timestamp: new Date().toISOString()
+          };
+          const dataStr = JSON.stringify(data, null, 2);
+          const dataBlob = new Blob([dataStr], { type: 'application/json' });
+          const url = URL.createObjectURL(dataBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `Bhavya_Paints_backup_${new Date().toISOString().split('T')[0]}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showStatus('allDataStatus', 'Export completed successfully!', 'success');
+        } catch (error) {
+          console.error('Export failed:', error);
+          showStatus('allDataStatus', 'Export failed: ' + error.message, 'error');
+        }
+      }
+
+      function importAllData(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            const data = JSON.parse(e.target.result);
+            if (!data.invoices || !data.stock || !data.customers) {
+              throw new Error('Invalid backup file format');
+            }
+            if (confirm('WARNING: This will overwrite all your current data. Are you sure?')) {
+              localStorage.setItem(STORAGE_PREFIX + 'invoices', JSON.stringify(data.invoices));
+              localStorage.setItem(STORAGE_PREFIX + 'stock', JSON.stringify(data.stock));
+              localStorage.setItem(STORAGE_PREFIX + 'customers', JSON.stringify(data.customers));
+              if (data.suppliers) localStorage.setItem(STORAGE_PREFIX + 'suppliers', JSON.stringify(data.suppliers));
+              if (data.purchases) localStorage.setItem(STORAGE_PREFIX + 'purchases', JSON.stringify(data.purchases));
+              if (data.invoiceCounter) localStorage.setItem(STORAGE_PREFIX + 'invoiceCounter', data.invoiceCounter);
+              if (data.processedSales) localStorage.setItem(STORAGE_PREFIX + 'processedSales', JSON.stringify(data.processedSales));
+              if (data.returns) localStorage.setItem(STORAGE_PREFIX + 'returns', JSON.stringify(data.returns));
+              if (data.deletedData) localStorage.setItem(STORAGE_PREFIX + 'deletedData', JSON.stringify(data.deletedData));
+              showStatus('allDataStatus', 'Import completed successfully!', 'success');
+              setTimeout(() => { window.location.reload(); }, 1500);
+            }
+          } catch (error) {
+            console.error('Import failed:', error);
+            showStatus('allDataStatus', 'Import failed: ' + error.message, 'error');
+          }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+      }
+
+      function exportData(dataType) {
+        try {
+          let data, fileName;
+          switch(dataType) {
+            case 'invoices':
+              data = JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'invoices') || '[]');
+              fileName = `agriaa_invoices_${new Date().toISOString().split('T')[0]}.json`;
+              break;
+            case 'stock':
+              data = JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'stock') || '[]');
+              fileName = `agriaa_stock_${new Date().toISOString().split('T')[0]}.json`;
+              break;
+            case 'customers':
+              data = JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'customers') || '[]');
+              fileName = `agriaa_customers_${new Date().toISOString().split('T')[0]}.json`;
+              break;
+            case 'suppliers':
+              data = JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'suppliers') || '[]');
+              fileName = `agriaa_suppliers_${new Date().toISOString().split('T')[0]}.json`;
+              break;
+            case 'purchases':
+              data = JSON.parse(localStorage.getItem(STORAGE_PREFIX + 'purchases') || '[]');
+              fileName = `agriaa_purchases_${new Date().toISOString().split('T')[0]}.json`;
+              break;
+            default:
+              throw new Error('Invalid data type');
+          }
+          const dataStr = JSON.stringify(data, null, 2);
+          const dataBlob = new Blob([dataStr], { type: 'application/json' });
+          const url = URL.createObjectURL(dataBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showStatus(`${dataType}Status`, `${dataType.charAt(0).toUpperCase() + dataType.slice(1)} exported successfully!`, 'success');
+        } catch (error) {
+          console.error('Export failed:', error);
+          showStatus(`${dataType}Status`, 'Export failed: ' + error.message, 'error');
+        }
+      }
+
+      function importData(dataType, event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            const data = JSON.parse(e.target.result);
+            if (!Array.isArray(data)) {
+              throw new Error('Invalid data format. Expected an array.');
+            }
+            if (confirm(`Import ${data.length} ${dataType}? This will overwrite your current ${dataType}.`)) {
+              localStorage.setItem(STORAGE_PREFIX + dataType, JSON.stringify(data));
+              showStatus(`${dataType}Status`, `${data.length} ${dataType} imported successfully!`, 'success');
+              setTimeout(() => { window.location.reload(); }, 1500);
+            }
+          } catch (error) {
+            console.error('Import failed:', error);
+            showStatus(`${dataType}Status`, 'Import failed: ' + error.message, 'error');
+          }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+      }
+
+      function showStatus(elementId, message, type) {
+        const statusElement = document.getElementById(elementId);
+        if (!statusElement) return;
+        statusElement.textContent = message;
+        statusElement.className = 'status ' + type;
+        setTimeout(() => { statusElement.className = 'status'; }, 5000);
+      }
+    </script>
+  </body>
+</html>
